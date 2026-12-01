@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Book Tatkal train tickets | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('search')}"></header>
+
+<main class="page">
+    <p class="notice notice--ok" th:if="${param.loggedOut != null}">You've been logged out.</p>
+
+    <section class="hero">
+        <div>
+            <p class="hero__label">Tatkal booking simulator</p>
+            <h1>Find your train.<br>Book when it’s your turn.</h1>
+            <p class="lede">Search the timetable, add your passengers, and follow your place in the live queue when Tatkal opens.</p>
+            <div class="timings">
+                <div class="timing"><strong>10:00</strong><span>AC classes open (3A, 2A, CC, EC)</span></div>
+                <div class="timing"><strong>11:00</strong><span>Sleeper (SL) opens</span></div>
+                <div class="timing"><strong>1 day</strong><span>before the journey date</span></div>
+            </div>
+        </div>
+
+        <form class="search" th:action="@{/trains}" method="get" data-search>
+            <h2>Find trains</h2>
+            <div class="search__route">
+                <div class="field">
+                    <label for="from">From</label>
+                    <select id="from" name="from">
+                        <option value="">Any station</option>
+                        <option th:each="s : ${stations}" th:value="${s.code}" th:text="${s.name + ' (' + s.code + ')'}"
+                                th:selected="${s.code == 'NDLS'}">New Delhi</option>
+                    </select>
+                </div>
+                <button class="swap" type="button" data-swap aria-label="Swap From and To">⇄</button>
+                <div class="field">
+                    <label for="to">To</label>
+                    <select id="to" name="to">
+                        <option value="">Any station</option>
+                        <option th:each="s : ${stations}" th:value="${s.code}" th:text="${s.name + ' (' + s.code + ')'}"
+                                th:selected="${s.code == 'ASR'}">Amritsar</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="date">Journey date</label>
+                <select id="date" name="date">
+                    <option th:each="d : ${dates}" th:value="${d.value}" th:text="${d.label}">Tomorrow</option>
+                </select>
+            </div>
+            <p class="field-error" data-same-error hidden>From and To can't be the same station.</p>
+            <button class="btn btn--big" type="submit">Search trains</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Popular routes</h2>
+        <div class="routes">
+            <a th:href="@{/trains(from='NDLS',to='ASR')}">New Delhi to Amritsar</a>
+            <a th:href="@{/trains(from='NDLS',to='JAT')}">New Delhi to Jammu Tawi</a>
+            <a th:href="@{/trains(from='NDLS',to='CDG')}">New Delhi to Chandigarh</a>
+            <a th:href="@{/trains(from='MMCT',to='NDLS')}">Mumbai Central to New Delhi</a>
+            <a th:href="@{/trains(from='BDTS',to='ASR')}">Bandra Terminus to Amritsar</a>
+            <a th:href="@{/trains}">All trains</a>
+        </div>
+    </section>
+
+    <section>
+        <h2>How booking works</h2>
+        <ol class="flow">
+            <li><strong>Search a train</strong><span>Pick your route and date, then choose a class.</span></li>
+            <li><strong>Add passengers early</strong><span>Fill in up to 4 passengers while you wait for Tatkal to open.</span></li>
+            <li><strong>Wait in the queue</strong><span>At opening time you get a place in line. It moves by itself.</span></li>
+            <li><strong>Confirm in one click</strong><span>When it's your turn you have 3 minutes. You get a PNR and e-ticket.</span></li>
+        </ol>
+    </section>
+</main>
+
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/search.js}"></script>
+</body>
+</html>

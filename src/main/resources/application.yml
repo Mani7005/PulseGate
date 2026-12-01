@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: pulsegate
+  threads:
+    virtual:
+      enabled: true          # Java 21 virtual threads for request handling
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pulsegate
+    username: pulsegate
+    password: pulsegate
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: validate     # Flyway owns the schema; Hibernate only checks it
+    open-in-view: false
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false             # pick up template edits without restarting
+  data:
+    redis:
+      host: localhost
+      port: 6380
+
+server:
+  address: ${PULSEGATE_BIND_ADDRESS:127.0.0.1}
+  port: 8080
+
+pulsegate:
+  booking:
+    default-mode: REDIS      # NAIVE | PESSIMISTIC | OPTIMISTIC | REDIS
+  queue:
+    admit-per-second: 20     # how many people are let out of the line per second
+    tick-ms: 1000            # how often the admission scheduler runs
+    token-ttl-seconds: 180   # how long an admitted user has to confirm the booking
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

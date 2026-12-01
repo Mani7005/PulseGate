@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong | PulseGate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page auth">
+    <h1 th:text="${status == 404} ? 'Page not found' : (${status == 403} ? 'Not allowed' : 'Something went wrong')">Something went wrong</h1>
+    <p class="lede" th:text="${message != null and message != '' and message != 'No message available'} ? ${message} : 'The page couldn’t be shown. Go back and try again.'">The page couldn't be shown.</p>
+    <div class="actions"><a class="btn" th:href="@{/}">Search trains</a></div>
+</main>
+</body>
+</html>

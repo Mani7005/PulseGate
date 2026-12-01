@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Book Tatkal | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('search')}"></header>
+
+<main class="page"
+      th:attr="data-quota-id=${q.quotaId}, data-opens-at=${q.opensAtEpochMs}, data-fare=${q.fare},
+               data-max=${maxPassengers}, data-user-name=${currentUser != null ? currentUser.fullName : ''},
+               data-departed=${q.departed}, data-chair=${q.classCode == 'CC' or q.classCode == 'EC'}">
+
+    <h1><span class="muted num" th:text="${q.trainNumber}">12013</span> <span th:text="${q.trainName}">Amritsar Shatabdi</span></h1>
+    <div class="trip">
+        <span><strong th:text="${q.departs + ' ' + q.fromName}">16:30 New Delhi</strong> to <strong th:text="${q.arrives + ' ' + q.toName}">22:40 Amritsar</strong></span>
+        <span th:text="${q.journeyDay}">Wed, 11 Nov 2026</span>
+        <span><strong th:text="${q.classCode}">CC</strong> <span th:text="${q.classLabel}">AC Chair Car</span>, coach <span th:text="${q.coach}">C2</span></span>
+        <span>Tatkal fare <strong th:text="'₹' + ${#numbers.formatInteger(q.fare, 1, 'COMMA')}">₹1,045</strong> per passenger</span>
+    </div>
+
+    <ol class="steps" aria-label="Booking progress">
+        <li data-step="1"><span class="steps__num">1</span>Tatkal opens</li>
+        <li data-step="2"><span class="steps__num">2</span>Wait in the queue</li>
+        <li data-step="3"><span class="steps__num">3</span>Confirm booking</li>
+        <li data-step="4"><span class="steps__num">4</span>E-ticket</li>
+    </ol>
+
+    <div class="ticket" data-state="starting">
+        <div class="ticket__stub">
+            <span class="ticket__label" id="stub-label">Your place in the queue</span>
+            <span class="ticket__number" id="stub-number">–</span>
+            <span class="ticket__sub" id="stub-sub" th:text="${q.classCode + ' class, train ' + q.trainNumber}"></span>
+        </div>
+
+        <div class="ticket__body" aria-live="polite">
+            <div data-view="starting"><h2>Loading…</h2></div>
+
+            <div data-view="closed" hidden>
+                <h2>Tatkal opens at <span th:text="${q.opensAtText}">10:00 today</span></h2>
+                <p>Stay on this page. When the timer reaches zero you'll join the queue automatically. Add your passengers below now to save time.</p>
+                <div class="countdown" id="opens-countdown">--:--:--</div>
+                <p>Time left until opening</p>
+            </div>
+
+            <div data-view="joining" hidden>
+                <h2>Joining the queue…</h2>
+                <p>Getting your place in line.</p>
+            </div>
+
+            <div data-view="waiting" hidden>
+                <h2>You're in the queue</h2>
+                <p>Keep this tab open. You'll be let in automatically, and a sound plays when it's your turn.</p>
+                <dl class="ahead">
+                    <div><dt>People ahead of you</dt><dd id="ahead">–</dd></div>
+                    <div><dt>Estimated wait</dt><dd id="eta">–</dd></div>
+                </dl>
+                <div class="progress" role="progressbar" aria-label="Progress in the queue" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress__fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-label" id="progress-label"></p>
+            </div>
+
+            <div data-view="admitted" hidden>
+                <h2>It's your turn</h2>
+                <p>Check your passengers below and confirm. If the timer runs out, your turn goes to the next person.</p>
+                <div class="countdown" id="turn-countdown">3:00</div>
+                <p>Time left to confirm</p>
+            </div>
+
+            <div data-view="soldout" hidden>
+                <h2>Sold out</h2>
+                <p>No berths are available right now. Keep this page open for cancellations or search for another train.</p>
+                <div class="actions"><a class="btn" th:href="@{/trains}">Search other trains</a></div>
+            </div>
+
+            <div data-view="expired" hidden>
+                <h2>Your turn ended</h2>
+                <p>Your place is no longer active. Join again for a new place.</p>
+                <div class="actions"><button class="btn" type="button" id="rejoin">Join the queue again</button></div>
+            </div>
+
+            <div data-view="departed" hidden>
+                <h2>This train has departed</h2>
+                <p>Bookings are closed. Search for another date or train.</p>
+                <div class="actions"><a class="btn" th:href="@{/}">Search trains</a></div>
+            </div>
+
+            <div data-view="booked-already" hidden>
+                <h2>You already have this ticket</h2>
+                <p>You have a confirmed Tatkal ticket for this train and class. Only one is allowed per person.</p>
+                <div class="actions"><a class="btn" th:href="@{/bookings}">See my bookings</a></div>
+            </div>
+
+            <div data-view="error" hidden>
+                <h2>Something went wrong</h2>
+                <p id="error-text">Refresh the page to try again.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="live">
+        <span class="conn" id="conn" data-on="false"><span class="conn__dot"></span><span id="conn-text">Connecting…</span></span>
+        <span>Berths left <strong id="stat-seats" th:text="${q.available}">78</strong> of <span th:text="${q.total}">78</span></span>
+        <span>People in queue <strong id="stat-waiting">–</strong></span>
+        <span>Let in each second <strong id="stat-rate">–</strong></span>
+    </div>
+
+    <section class="passengers" aria-labelledby="pax-title">
+        <div class="passengers__head">
+            <div>
+                <h2 id="pax-title">Passengers</h2>
+                <p>Add up to <span th:text="${maxPassengers}">4</span> passengers for this demo. Passengers aged 60 or more who leave their preference blank are offered lower berths first when available.</p>
+            </div>
+            <button class="btn btn--quiet" type="button" id="add-pax">Add passenger</button>
+        </div>
+
+        <div id="pax-list"></div>
+
+        <div class="pay">
+            <div class="pay__total">Total fare<strong id="total">₹0</strong></div>
+            <div>
+                <button class="btn btn--big" type="button" id="confirm" disabled>Confirm and book</button>
+                <p class="pay__hint" id="confirm-hint">You can book when it's your turn in the queue.</p>
+            </div>
+        </div>
+        <p class="note note--error" id="form-error" role="alert"></p>
+    </section>
+
+    <template id="pax-template">
+        <div class="pax">
+            <span class="pax__no"></span>
+            <div class="field"><label>Full name</label><input name="name" maxlength="60" autocomplete="off" required></div>
+            <div class="field"><label>Age</label><input name="age" type="number" min="1" max="125" required></div>
+            <div class="field">
+                <label>Gender</label>
+                <select name="gender">
+                    <option th:each="g : ${genders}" th:value="${g.name()}" th:text="${g.label()}">Male</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Berth preference</label>
+                <select name="preference">
+                    <option th:each="p : ${preferences}"
+                            th:if="${p.name() == 'NONE'
+                                    or ((q.classCode == 'CC' or q.classCode == 'EC') and (p.name() == 'WINDOW' or p.name() == 'AISLE'))
+                                    or (q.classCode != 'CC' and q.classCode != 'EC' and p.name() != 'WINDOW' and p.name() != 'AISLE'
+                                        and !(q.classCode == '2A' and p.name() == 'MIDDLE'))}"
+                            th:value="${p.name()}" th:text="${p.label()}">No preference</option>
+                </select>
+            </div>
+            <div class="pax__remove"><button class="link-btn" type="button" data-remove>Remove</button></div>
+        </div>
+    </template>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/book.js}"></script>
+</body>
+</html>

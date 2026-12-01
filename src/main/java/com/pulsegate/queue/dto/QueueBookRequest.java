@@ -1,0 +1,14 @@
+package com.pulsegate.queue.dto;
+
+import com.pulsegate.ticket.dto.PassengerInput;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+
+public record QueueBookRequest(
+        @NotBlank String token,
+        @NotEmpty @Size(max = 4) List<@NotNull @Valid PassengerInput> passengers
+) {}

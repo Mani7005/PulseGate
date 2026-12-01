@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log in | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('')}"></header>
+
+<main class="page auth">
+    <h1>Log in</h1>
+    <p class="lede">Log in to book Tatkal tickets and see your bookings.</p>
+
+    <form th:action="@{/login}" method="post">
+        <p class="notice notice--ok" th:if="${param.registered != null}">Account created. Log in to continue.</p>
+        <p class="notice notice--error" th:if="${param.error != null}">That email and password don't match. Check them and try again.</p>
+        <p class="notice notice--info" th:if="${param.continue != null}">Log in to continue booking.</p>
+        <div class="field">
+            <label for="username">Email</label>
+            <input id="username" name="username" type="email" autocomplete="username" maxlength="120" required th:value="${param.email == null ? '' : param.email[0]}">
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn--big" type="submit">Log in</button>
+        <p class="muted" style="margin:0">New here? <a th:href="@{/register}">Create an account</a></p>
+    </form>
+
+    <div class="demo-accounts">
+        Demo accounts: passenger <code>demo@pulsegate.in</code> / <code>Demo@123</code>,
+        admin <code>admin@pulsegate.in</code> / <code>Admin@123</code>
+    </div>
+</main>
+</body>
+</html>

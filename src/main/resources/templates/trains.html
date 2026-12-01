@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Trains | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('search')}"></header>
+
+<main class="page">
+    <form class="search search--bar" th:action="@{/trains}" method="get" data-search>
+        <div class="search__route">
+            <div class="field">
+                <label for="from">From</label>
+                <select id="from" name="from">
+                    <option value="">Any station</option>
+                    <option th:each="s : ${stations}" th:value="${s.code}" th:text="${s.name + ' (' + s.code + ')'}" th:selected="${s.code == from}"></option>
+                </select>
+            </div>
+            <button class="swap" type="button" data-swap aria-label="Swap From and To">⇄</button>
+            <div class="field">
+                <label for="to">To</label>
+                <select id="to" name="to">
+                    <option value="">Any station</option>
+                    <option th:each="s : ${stations}" th:value="${s.code}" th:text="${s.name + ' (' + s.code + ')'}" th:selected="${s.code == to}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label for="date">Journey date</label>
+            <select id="date" name="date">
+                <option th:each="d : ${dates}" th:value="${d.value}" th:text="${d.label}" th:selected="${d.value == date}"></option>
+            </select>
+        </div>
+        <button class="btn" type="submit">Search</button>
+        <p class="field-error" data-same-error hidden>From and To can't be the same station.</p>
+    </form>
+
+    <div class="results-head">
+        <h1 style="font-size: 36px">
+            <span th:text="${#lists.size(results)}">3</span>
+            <span th:text="${#lists.size(results) == 1} ? 'train' : 'trains'">trains</span>
+            on <span th:text="${dayText}">Wed, 11 Nov</span>
+        </h1>
+        <span class="muted">Demo fares per passenger · Published timetable snapshot</span>
+    </div>
+
+    <div class="empty-box" th:if="${sameStation}">
+        <h3>From and To are the same</h3>
+        <p>Choose two different stations and search again.</p>
+    </div>
+
+    <div class="empty-box" th:if="${!sameStation and #lists.isEmpty(results)}">
+        <h3>No trains on this route</h3>
+        <p>No train on this route runs on this date, or there's no direct train. Try another date, or set From or To to "Any station".</p>
+        <a class="btn btn--quiet" th:href="@{/trains(date=${date})}">Show all trains on this date</a>
+    </div>
+
+    <article class="train" th:each="t : ${results}">
+        <div class="train__head">
+            <div><span class="train__no" th:text="${t.number}">12013</span><span class="train__name" th:text="${t.name}">Amritsar Shatabdi</span></div>
+            <span class="muted" th:text="${t.distanceKm + ' km, ' + t.runningDays}">448 km, Daily</span>
+        </div>
+        <div class="journey">
+            <div class="journey__end">
+                <strong th:text="${t.departs}">16:30</strong>
+                <span th:text="${t.fromName + ' (' + t.fromCode + ')'}">New Delhi</span>
+            </div>
+            <div class="journey__line"><span th:text="${t.duration}">6h 10m</span></div>
+            <div class="journey__end journey__end--right">
+                <strong><span th:text="${t.arrives}">22:40</span><span class="next-day" th:if="${t.nextDay}">+1 day</span></strong>
+                <span th:text="${t.toName + ' (' + t.toCode + ')'}">Amritsar</span>
+            </div>
+        </div>
+        <div class="classes">
+            <div class="class" th:each="c : ${t.classes}" th:attr="data-state=${c.state}">
+                <div class="class__top">
+                    <span class="class__code" th:text="${c.code}">CC</span>
+                    <span class="class__fare" th:text="'₹' + ${#numbers.formatInteger(c.fare, 1, 'COMMA')}">₹1,045</span>
+                </div>
+                <span class="class__label" th:text="${c.label}">AC Chair Car</span>
+                <span class="class__state" th:text="${c.note}">34 available</span>
+                <a class="btn btn--small" th:if="${c.state == 'OPEN'}" th:href="@{/book/{id}(id=${c.quotaId})}">Book now</a>
+                <a class="btn btn--small btn--quiet" th:if="${c.state == 'UPCOMING'}" th:href="@{/book/{id}(id=${c.quotaId})}">Get ready to book</a>
+            </div>
+        </div>
+    </article>
+</main>
+
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/search.js}"></script>
+</body>
+</html>

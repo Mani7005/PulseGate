@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My bookings | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('bookings')}"></header>
+
+<main class="page">
+    <h1>My bookings</h1>
+    <p class="lede">Your Tatkal tickets, newest first. Open a ticket to see berths, print it, or cancel it.</p>
+
+    <div class="empty-box" style="margin-top:24px" th:if="${#lists.isEmpty(tickets)}">
+        <h3>No bookings yet</h3>
+        <p>Search for a train and book when Tatkal opens.</p>
+        <a class="btn" th:href="@{/}">Search trains</a>
+    </div>
+
+    <div style="margin-top:24px">
+        <a class="booking-card" style="text-decoration:none;color:inherit" th:each="t : ${tickets}"
+           th:href="@{/tickets/{pnr}(pnr=${t.pnr})}" th:attr="data-status=${t.status}">
+            <div>
+                <div class="pnr-label">PNR</div>
+                <div class="pnr" th:text="${t.pnr}">4512398760</div>
+                <span th:class="'status status--' + ${t.status}" th:text="${t.confirmed} ? 'Confirmed' : 'Cancelled'">Confirmed</span>
+            </div>
+            <div>
+                <strong th:text="${t.trainNumber + ' ' + t.trainName}">12013 Amritsar Shatabdi</strong><br>
+                <span th:text="${t.fromName + ' to ' + t.toName}">New Delhi to Amritsar</span><br>
+                <span class="muted" th:text="${t.journeyDay + ', ' + t.departs + ', ' + t.classCode + ', ' + #lists.size(t.passengers) + (#lists.size(t.passengers) == 1 ? ' passenger' : ' passengers')}"></span>
+            </div>
+            <span class="btn btn--quiet">View ticket</span>
+        </a>
+    </div>
+</main>
+</body>
+</html>

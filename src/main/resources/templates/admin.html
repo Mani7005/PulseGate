@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('admin')}"></header>
+
+<main class="page">
+    <h1>Admin control room</h1>
+    <p class="lede">Open Tatkal, simulate the opening-time rush, and watch the queue and berths change live. This page updates every second.</p>
+
+    <div class="admin-grid">
+        <section class="panel">
+            <h2>Demo the 10 AM rush</h2>
+            <ol>
+                <li>In the table, pick a train and click <strong>Open in 1 min</strong>.</li>
+                <li>Click <strong>Booking page</strong> and log in as the demo passenger in another browser or a private window. Add passengers while the countdown runs.</li>
+                <li>Back here, click <strong>Rush 300</strong>. 300 simulated passengers will flood in at the opening second.</li>
+                <li>Watch your place move up, confirm when it's your turn, and get your PNR.</li>
+            </ol>
+        </section>
+        <section class="panel">
+            <h2>Queue speed</h2>
+            <p>How many people are let out of each queue per second. Now: <strong id="current-rate">–</strong>/sec.</p>
+            <div class="seg" id="speed">
+                <button class="btn" type="button" data-rate="5" aria-pressed="false">Slow (5)</button>
+                <button class="btn" type="button" data-rate="20" aria-pressed="false">Normal (20)</button>
+                <button class="btn" type="button" data-rate="100" aria-pressed="false">Fast (100)</button>
+            </div>
+        </section>
+    </div>
+
+    <section>
+        <div class="results-head" style="margin-top:0">
+            <h2>Tatkal quotas</h2>
+            <div class="seg" id="date-tabs" aria-label="Journey date"></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Train</th><th>Class</th><th>Tatkal opens</th>
+                    <th class="n">Berths</th><th class="n">Left</th><th class="n">Left in Redis</th>
+                    <th class="n">In queue</th><th class="n">Let in</th><th class="n">Tickets</th><th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="rows"><tr><td colspan="10">Loading…</td></tr></tbody>
+            </table>
+        </div>
+        <p class="note" id="admin-note" aria-live="polite"></p>
+    </section>
+
+    <section>
+        <h2>Tatkal fares</h2>
+        <p class="lede">Fare per passenger for each train and class. A change applies to every upcoming run straight away; tickets already booked keep the fare they paid.</p>
+        <div class="table-wrap" style="margin-top:14px">
+            <table>
+                <thead><tr><th>Train</th><th>Class</th><th>Tatkal fare (₹)</th><th></th></tr></thead>
+                <tbody id="fare-rows"><tr><td colspan="4">Loading…</td></tr></tbody>
+            </table>
+        </div>
+        <p class="note" id="fare-note" aria-live="polite"></p>
+    </section>
+</main>
+
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

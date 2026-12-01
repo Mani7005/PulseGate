@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('E-ticket | PulseGate')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar('bookings')}"></header>
+
+<main class="page">
+    <p class="notice notice--ok" th:if="${param.new != null}">Booking confirmed. Your berths are allotted below.</p>
+    <p class="notice notice--ok" th:if="${notice != null}" th:text="${notice}"></p>
+    <p class="notice notice--error" th:if="${error != null}" th:text="${error}"></p>
+
+    <article class="eticket">
+        <div class="eticket__band">
+            <div>
+                <div class="eticket__label">PulseGate demo PNR</div>
+                <div class="pnr" th:text="${t.pnr}">4512398760</div>
+            </div>
+            <span th:class="'status status--' + ${t.status}" style="background:#fff" th:text="${t.confirmed} ? 'Confirmed' : 'Cancelled'">Confirmed</span>
+        </div>
+        <div class="eticket__body">
+            <h2 th:text="${t.trainNumber + ' ' + t.trainName}">12013 Amritsar Shatabdi</h2>
+            <p class="muted">Simulation ticket for demonstration only.</p>
+            <div class="journey">
+                <div class="journey__end">
+                    <strong th:text="${t.departs}">16:30</strong>
+                    <span th:text="${t.fromName + ' (' + t.fromCode + ')'}">New Delhi</span><br>
+                    <span th:text="${t.journeyDay}">Wed, 11 Nov</span>
+                </div>
+                <div class="journey__line"><span>Tatkal</span></div>
+                <div class="journey__end journey__end--right">
+                    <strong th:text="${t.arrives}">22:40</strong>
+                    <span th:text="${t.toName + ' (' + t.toCode + ')'}">Amritsar</span><br>
+                    <span th:text="${t.arrivalDay}">Wed, 11 Nov</span>
+                </div>
+            </div>
+
+            <dl class="facts">
+                <div><dt>Class</dt><dd th:text="${t.classLabel + ' (' + t.classCode + ')'}">AC Chair Car</dd></div>
+                <div><dt>Total fare</dt><dd th:text="'₹' + ${#numbers.formatInteger(t.totalFare, 1, 'COMMA')}">₹2,090</dd></div>
+                <div><dt>Booked on</dt><dd th:text="${t.bookedAt}">10 Nov 2026, 10:00</dd></div>
+                <div><dt th:text="${t.cancelledAt != null} ? 'Cancelled on' : 'Booked by'">Booked by</dt>
+                    <dd th:text="${t.cancelledAt != null} ? ${t.cancelledAt} : ${t.bookedBy}">demo@pulsegate.in</dd></div>
+            </dl>
+
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>#</th><th>Passenger</th><th class="n">Age</th><th>Gender</th><th>Coach</th><th class="n">Berth</th><th>Berth type</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${t.passengers}">
+                        <td th:text="${p.number}">1</td>
+                        <td th:text="${p.name}">Rumani Sharma</td>
+                        <td class="n" th:text="${p.age}">21</td>
+                        <td th:text="${p.gender}">Female</td>
+                        <td th:text="${t.confirmed} ? ${p.coach} : '–'">C2</td>
+                        <td class="n" th:text="${t.confirmed} ? ${p.berthNo} : '–'">14</td>
+                        <td th:text="${t.confirmed} ? ${p.berthType} : 'Cancelled'">Window</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="button" onclick="window.print()">Print ticket</button>
+                <a class="btn btn--quiet" th:href="@{/bookings}">All my bookings</a>
+                <form th:if="${t.cancellable}" th:action="@{/tickets/{pnr}/cancel(pnr=${t.pnr})}" method="post"
+                      onsubmit="return confirm('Cancel this ticket? Confirmed Tatkal tickets are not refunded, and the berths will go to other passengers.');">
+                    <button class="btn btn--danger" type="submit">Cancel ticket</button>
+                </form>
+            </div>
+            <p class="note" th:if="${t.cancellable}">Under railway rules, confirmed Tatkal tickets get no refund on cancellation.</p>
+        </div>
+    </article>
+</main>
+</body>
+</html>

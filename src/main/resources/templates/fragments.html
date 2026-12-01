@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">PulseGate</title>
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="topbar(active)" class="topbar">
+    <div class="topbar__inner">
+        <a class="wordmark" th:href="@{/}">
+            <svg class="wordmark__mark" viewBox="0 0 22 22" aria-hidden="true">
+                <rect x="1" y="9" width="4" height="12" rx="1" fill="currentColor" opacity="0.35"/>
+                <rect x="9" y="4" width="4" height="17" rx="1" fill="currentColor" opacity="0.65"/>
+                <rect x="17" y="1" width="4" height="20" rx="1" fill="currentColor"/>
+            </svg>
+            PulseGate
+        </a>
+        <nav aria-label="Main">
+            <a th:href="@{/}" th:attr="aria-current=${active == 'search'} ? 'page' : null">Search trains</a>
+            <a th:if="${currentUser != null}" th:href="@{/bookings}" th:attr="aria-current=${active == 'bookings'} ? 'page' : null">My bookings</a>
+            <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}" th:attr="aria-current=${active == 'admin'} ? 'page' : null">Admin</a>
+        </nav>
+        <div class="account" th:if="${currentUser != null}">
+            <span>Hi, <strong th:text="${currentUser.firstName}">Rumani</strong></span>
+            <form th:action="@{/logout}" method="post"><button class="link-btn" type="submit">Log out</button></form>
+        </div>
+        <div class="account" th:if="${currentUser == null}">
+            <a th:href="@{/login}">Log in</a>
+            <a class="btn btn--small" th:href="@{/register}">Create account</a>
+        </div>
+    </div>
+</header>
+</body>
+</html>
